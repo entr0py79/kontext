@@ -19,6 +19,7 @@ import { Route as AppChatRouteImport } from './routes/_app/chat'
 import { Route as AppComposeRouteImport } from './routes/_app/compose'
 import { Route as AppContactsRouteImport } from './routes/_app/contacts'
 import { Route as AppDocumentsRouteImport } from './routes/_app/documents'
+import { Route as AppEmbeddedRouteImport } from './routes/_app/embedded'
 import { Route as AppPhoneRouteImport } from './routes/_app/phone'
 import { Route as AppSecureRouteImport } from './routes/_app/secure'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
@@ -78,6 +79,11 @@ const AppDocumentsRoute = AppDocumentsRouteImport.update({
   path: '/documents',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEmbeddedRoute = AppEmbeddedRouteImport.update({
+  id: '/embedded',
+  path: '/embedded',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPhoneRoute = AppPhoneRouteImport.update({
   id: '/phone',
   path: '/phone',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/compose': typeof AppComposeRoute
   '/contacts': typeof AppContactsRoute
   '/documents': typeof AppDocumentsRouteWithChildren
+  '/embedded': typeof AppEmbeddedRoute
   '/phone': typeof AppPhoneRoute
   '/secure': typeof AppSecureRoute
   '/settings': typeof AppSettingsRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/compose': typeof AppComposeRoute
   '/contacts': typeof AppContactsRoute
   '/documents': typeof AppDocumentsRouteWithChildren
+  '/embedded': typeof AppEmbeddedRoute
   '/phone': typeof AppPhoneRoute
   '/secure': typeof AppSecureRoute
   '/settings': typeof AppSettingsRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/_app/compose': typeof AppComposeRoute
   '/_app/contacts': typeof AppContactsRoute
   '/_app/documents': typeof AppDocumentsRouteWithChildren
+  '/_app/embedded': typeof AppEmbeddedRoute
   '/_app/phone': typeof AppPhoneRoute
   '/_app/secure': typeof AppSecureRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/compose'
     | '/contacts'
     | '/documents'
+    | '/embedded'
     | '/phone'
     | '/secure'
     | '/settings'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/compose'
     | '/contacts'
     | '/documents'
+    | '/embedded'
     | '/phone'
     | '/secure'
     | '/settings'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/_app/compose'
     | '/_app/contacts'
     | '/_app/documents'
+    | '/_app/embedded'
     | '/_app/phone'
     | '/_app/secure'
     | '/_app/settings'
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDocumentsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/embedded': {
+      id: '/_app/embedded'
+      path: '/embedded'
+      fullPath: '/embedded'
+      preLoaderRoute: typeof AppEmbeddedRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/phone': {
       id: '/_app/phone'
       path: '/phone'
@@ -416,6 +435,7 @@ interface AppRouteChildren {
   AppComposeRoute: typeof AppComposeRoute
   AppContactsRoute: typeof AppContactsRoute
   AppDocumentsRoute: typeof AppDocumentsRouteWithChildren
+  AppEmbeddedRoute: typeof AppEmbeddedRoute
   AppPhoneRoute: typeof AppPhoneRoute
   AppSecureRoute: typeof AppSecureRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -431,6 +451,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppComposeRoute: AppComposeRoute,
   AppContactsRoute: AppContactsRoute,
   AppDocumentsRoute: AppDocumentsRouteWithChildren,
+  AppEmbeddedRoute: AppEmbeddedRoute,
   AppPhoneRoute: AppPhoneRoute,
   AppSecureRoute: AppSecureRoute,
   AppSettingsRoute: AppSettingsRoute,

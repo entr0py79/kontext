@@ -1,4 +1,5 @@
 import {
+  Bot,
   CalendarDays,
   FileText,
   ListChecks,
@@ -27,16 +28,28 @@ const DOCUMENTS_ITEM = { to: "/documents", label: m.nav_documents, icon: FileTex
 /** Telephony, for whoever may telephone through the box (in the rail below the apps). */
 const PHONE_ITEM = { to: "/phone", label: m.nav_phone, icon: Phone } as const;
 
-export type NavItem = (typeof NAV_ITEMS)[number] | typeof DOCUMENTS_ITEM | typeof PHONE_ITEM;
+/** Die eingebundene App unter ihrem Namen, wo der Server eine hat. */
+const embeddedItem = (name: string) => ({ to: "/embedded", label: () => name, icon: Bot }) as const;
+
+export type NavItem =
+  | (typeof NAV_ITEMS)[number]
+  | typeof DOCUMENTS_ITEM
+  | typeof PHONE_ITEM
+  | ReturnType<typeof embeddedItem>;
 
 /**
  * What the features say about the apps this person has: documents where the server has them, the
- * telephone for whoever may telephone through the box. The app shell (src/shell) provides it, so
- * that the navigation needs no feature and the settings can show it.
+ * telephone for whoever may telephone through the box, the name of the embedded app (null without
+ * one). The app shell (src/shell) provides it, so that the navigation needs no feature and the
+ * settings can show it.
  */
-export type NavFacts = { documents: boolean; phone: boolean };
+export type NavFacts = { documents: boolean; phone: boolean; embedded: string | null };
 
-const NavFactsContext = createContext<NavFacts>({ documents: false, phone: false });
+const NavFactsContext = createContext<NavFacts>({
+  documents: false,
+  phone: false,
+  embedded: null,
+});
 
 export const NavFactsProvider = ({ facts, children }: { facts: NavFacts; children: ReactNode }) => (
   <NavFactsContext.Provider value={facts}>{children}</NavFactsContext.Provider>
@@ -45,9 +58,26 @@ export const NavFactsProvider = ({ facts, children }: { facts: NavFacts; childre
 /** "Telefon" in the rail and on the phone, for whoever may telephone through the box. */
 export const usePhoneNav = (): boolean => useContext(NavFactsContext).phone;
 
-/** The apps of the rail and the shortcuts: the core suite, and documents when there are. */
-export const useNavItems = (): readonly NavItem[] =>
-  useContext(NavFactsContext).documents ? [...NAV_ITEMS, DOCUMENTS_ITEM] : NAV_ITEMS;
+/** Dokumente und die eingebundene App, je als Liste: leer, wo es sie nicht gibt. */
+const useExtraItems = () => {
+  const { documents, embedded } = useContext(NavFactsContext);
+  return {
+    documents: documents ? [DOCUMENTS_ITEM] : [],
+    embedded: embedded === null ? [] : [embeddedItem(embedded)],
+  };
+};
+
+/** The apps of the rail: the core suite, then the embedded app and documents when there are. */
+export const useNavItems = (): readonly NavItem[] => {
+  const { documents, embedded } = useExtraItems();
+  return [...NAV_ITEMS, ...embedded, ...documents];
+};
+
+/** Dieselben Apps für die Zifferntasten, die eingebundene zuletzt: So bleibt die 6 bei Dokumenten. */
+export const useShortcutItems = (): readonly NavItem[] => {
+  const { documents, embedded } = useExtraItems();
+  return [...NAV_ITEMS, ...documents, ...embedded];
+};
 
 /** Every app this person has, for the phone: the rail's apps and the telephone. */
 export const usePhoneApps = (): readonly NavItem[] => {

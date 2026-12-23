@@ -73,6 +73,8 @@ incoming calls, **even when Kontext is fully closed**.
   “More”, at first Mail, Calendar, Chat and Tasks. Under *Settings → Appearance →
   Tab bar on phone* you choose an app per slot; all others are under “More”.
   “Reset” restores the bar to how it was at first.
+- If your server has [an app of its own](installation.md#eigene-app), it starts under “More” and can
+  be put in the bar like the others. It opens inside Kontext, with the tab bar below it.
 - A number on the app in the tab bar shows where a notification belongs: unread
   mails (the same number as “All inboxes” and on the app icon), invitations for the next two
   weeks waiting for a reply, newly assigned tasks and unread chat messages. If the app is under “More”, “More” carries

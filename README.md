@@ -72,6 +72,7 @@ In brief per area; the details are on the linked page of the [documentation](htt
 | 🔐 [Encryption](https://kontext.email/encryption.html) | OpenPGP and S/MIME, sending confidentially to anyone, encrypted storage and backups |
 | 📄 [Documents](https://kontext.email/documents.html) | Word, Excel, PowerPoint and PDF in the browser with [Schreibzeug](https://github.com/Speicherstadt/schreibzeug) |
 | 🤖 [AI agents (MCP)](https://kontext.email/agents.html) | Claude and other agents look things up with your permissions and write drafts |
+| 🧩 [An app of your own](https://kontext.email/installation.html#eigene-app) | One more web app of yours in Kontext's navigation, such as an AI chat on your own server |
 | 🏢 [Company admin](https://kontext.email/company.html) | Employees, mailboxes, rooms and equipment and permissions without IT skills, company signature, migration from Microsoft 365 and Gmail |
 | 📱 [On every device](https://kontext.email/app.html) | An app without an app store, push notifications, passkeys, light and dark, the version under “About Kontext” |
 

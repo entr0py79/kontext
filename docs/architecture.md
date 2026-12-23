@@ -2128,8 +2128,9 @@ by `src/design-rules.test.ts`; the guideline is the skill
 
 On a phone the tab bar shows four apps next to “More”, initially Mail, Calendar, Chat and Tasks.
 Under Settings → Appearance → “Tab bar on phone” you choose an app per slot; choosing an app that
-already has a slot swaps the two. Only apps you have are offered (Documents with Schreibzeug,
-Phone with a phone box and permission); all others are under “More”. The choice applies per device
+already has a slot swaps the two. Only apps you have are offered (Documents with Schreibzeug, the
+[embedded app](#eingebundene-app) with `EMBEDDED_APP_URL`, Phone with a phone box and permission);
+all others are under “More”. The choice applies per device
 (stored in the browser, `kontext.tabbar`); an app that no longer exists drops out, and the slots
 fill up with the default (`src/lib/tab-bar.ts`). “Reset” restores it.
 
@@ -3154,6 +3155,22 @@ waits for that. Each person has at most one such series, and another sign-out st
   at that moment has to be opened again; in a text file, what was typed since its last save is lost then.
 - The series lives in memory. If the last attempt fails too, or Kontext's server restarts, the next
   sign-out or the next change in the company admin that ends the sessions starts a new one.
+
+## Embedded app { #eingebundene-app }
+
+With `EMBEDDED_APP_URL`, Kontext shows one more web app right after Chat, under
+`EMBEDDED_APP_NAME` (setup in [Installation](installation.md#eigene-app)). The server tells the
+browser about it at `/api/embedded-app`, without a session, and names its origin in `frame-src` of
+its Content-Security-Policy; Caddy gives that origin the microphone in `Permissions-Policy`. An app
+on Kontext's own origin is refused at startup: it could call Kontext's API with the person's
+session.
+
+`/embedded` shows the app in a frame in the content area
+(`src/features/embedded/embedded-host.tsx`), which is created on the first visit and stays in place
+until the page is reloaded or the person signs out, so that the app stays as it was. Unlike
+Documents, there are no messages between the pages: Kontext passes the app no account, cookie or
+theme and learns nothing from it, so the phone's tab bar always sits under the frame. The number
+keys follow their own order, with the app after Documents, which keeps 6.
 
 ## Agents (MCP) { #agenten-mcp }
 

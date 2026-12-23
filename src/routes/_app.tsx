@@ -7,6 +7,7 @@ import { useMe } from "@/directory/queries";
 import { CallHost } from "@/features/calls/call-host";
 import { useChatAnnouncer } from "@/features/chat/use-chat-announcer";
 import { DocumentsHost } from "@/features/documents/documents-host";
+import { EmbeddedHost } from "@/features/embedded/embedded-host";
 import { useLive } from "@/features/live/use-live";
 import { keepPushSubscription } from "@/features/notifications/device-settings";
 import { NotificationBell } from "@/features/notifications/notification-bell";
@@ -73,6 +74,7 @@ function AppLayout() {
     <AppShell bell={<NotificationBell className={railButton(false)} />}>
       <Outlet />
       <DocumentsHost />
+      <EmbeddedHost />
       <CallHost />
       <SecureCodesDialog />
       <PhoneHost />

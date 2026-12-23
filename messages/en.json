@@ -2455,6 +2455,7 @@
   "nav_documents": "Documents",
   "nav_documents_unsaved": "Documents, unsaved changes",
   "documents_missing": "Documents isn’t set up on this server.",
+  "embedded_missing": "No other app is set up on this server.",
   "documents_mine": "My files",
   "documents_path": "Folder path",
   "documents_content": "Folder contents",

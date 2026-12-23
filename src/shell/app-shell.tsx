@@ -9,6 +9,7 @@ import {
   useMoreItems,
   useNavItems,
   usePhoneNav,
+  useShortcutItems,
   useTabItems,
 } from "@/components/shell/nav-items";
 import { TabBarProvider } from "@/components/shell/tab-bar-slot";
@@ -26,6 +27,7 @@ import { useShortcuts } from "@/components/use-shortcuts";
 import { useVisibleHeight } from "@/components/use-visible-height";
 import { useFrameState } from "@/features/documents/frame-store";
 import { useDocumentsUrl } from "@/features/documents/queries";
+import { useEmbeddedApp } from "@/features/embedded/queries";
 import { useAppBadges } from "@/features/notifications/app-badges";
 import { usePhone } from "@/features/phone/queries";
 import { restartTour } from "@/features/tour/seen";
@@ -246,7 +248,11 @@ const SkipToContent = () => (
 /** `bell`: the notifications (features/notifications), placed in the rail by the route. */
 export const AppShell = ({ children, bell }: { children: ReactNode; bell?: ReactNode }) => {
   const { enabled, allowed } = usePhone();
-  const facts = { documents: Boolean(useDocumentsUrl()), phone: enabled && allowed };
+  const facts = {
+    documents: Boolean(useDocumentsUrl()),
+    phone: enabled && allowed,
+    embedded: useEmbeddedApp()?.name ?? null,
+  };
   return (
     <NavFactsProvider facts={facts}>
       <ShellFrame bell={bell}>{children}</ShellFrame>
@@ -258,8 +264,8 @@ const ShellFrame = ({ children, bell }: { children: ReactNode; bell?: ReactNode 
   useVisibleHeight();
   const navigate = useNavigate();
   const [help, setHelp] = useState(false);
-  // "?" shows all shortcuts, 1–6 switch between the apps.
-  const items = useNavItems();
+  // „?“ zeigt alle Tastenkürzel, die Ziffern wechseln zwischen den Apps.
+  const items = useShortcutItems();
   useShortcuts({
     "?": () => setHelp(true),
     ...Object.fromEntries(

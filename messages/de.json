@@ -2455,6 +2455,7 @@
   "nav_documents": "Dokumente",
   "nav_documents_unsaved": "Dokumente, ungespeicherte Änderungen",
   "documents_missing": "Dokumente sind auf diesem Server nicht eingerichtet.",
+  "embedded_missing": "Auf diesem Server ist keine weitere App eingebunden.",
   "documents_mine": "Meine Dateien",
   "documents_path": "Ordnerpfad",
   "documents_content": "Inhalt des Ordners",

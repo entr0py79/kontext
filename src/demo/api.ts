@@ -54,6 +54,7 @@ const FIXED: Record<string, (store: Store) => unknown> = {
   // Schreibzeug's own demo (Speicherstadt/schreibzeug, src/demo), static like this one; not connected:
   // files cannot go between mail and documents without both servers.
   "GET /api/documents": () => ({ url: SCHREIBZEUG_DEMO, connected: false }),
+  "GET /api/embedded-app": () => ({ app: null }),
   "GET /api/photos": () => ({ photos: [] }),
   "GET /api/secure": () => ({ messages: [] }),
   "GET /api/company/idle-logout": () => ({ minutes: 0 }),

@@ -557,9 +557,9 @@ address in `caddy.container` (`Environment=EMBEDDED_APP_URL=…`, for the microp
 `Permissions-Policy` or `Content-Security-Policy` itself, it must allow the app as well.
 
 - **Its own host name.** The app needs a host name other than Kontext's, best under the same domain
-  (`ki.firma.de` beside `kontext.firma.de`), or browsers may block its sign-in cookie. Another port or
-  `http` instead of `https` on Kontext's host name is not enough: cookies ignore both, and the app
-  would receive Kontext's session cookie.
+  (`ki.firma.de` beside `kontext.firma.de`), or browsers may block its sign-in cookie. Another port on
+  Kontext's host name is not enough: cookies ignore the port, and the app would receive Kontext's
+  session cookie. Kontext refuses its own host name with `http` as well.
 - **A plain address.** No user name or password, no query (`?`) and no fragment (`#`): anyone can
   read the address at `/api/embedded-app`, and Caddy writes it into a header.
 - **What Kontext refuses.** With the same host name, a user name or password, or a query or fragment,

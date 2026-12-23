@@ -3163,9 +3163,9 @@ With `EMBEDDED_APP_URL`, Kontext shows one more web app right after Chat, under
 browser about it at `/api/embedded-app`, without a session, and names its origin in `frame-src` of
 its Content-Security-Policy; Caddy gives that origin the microphone in `Permissions-Policy`. An app
 on Kontext's own host name is refused at startup, on any port and with either scheme: cookies ignore
-both, so it would receive Kontext's session cookie (on the same origin it could also call Kontext's
-API). An address with a user name, password, query or fragment is refused too, because it is public
-at `/api/embedded-app`. The service worker keeps `index.html` with its policy (`src/sw/service-worker.ts`),
+the port, so it would receive Kontext's session cookie (on the same origin it could also call
+Kontext's API). The rule does not depend on the scheme. An address with a user name, password,
+query or fragment is refused too, because it is public at `/api/embedded-app`. The service worker keeps `index.html` with its policy (`src/sw/service-worker.ts`),
 so a changed address reaches the CSP of a cached app only with the next build.
 
 `/embedded` shows the app in a frame in the content area

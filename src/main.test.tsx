@@ -41,6 +41,8 @@ const serve = (own: Partial<typeof answers> = {}) => {
   asked.length = 0;
   vi.stubGlobal("fetch", (url: string) => {
     if (url.startsWith("/api/auth/")) asked.push(url.replace("/api/auth/", ""));
+    if (url === "/api/embedded-app")
+      return Promise.resolve(Response.json({ app: { url: "https://ki.firma.test/", name: "KI" } }));
     if (url.includes("get-session")) return now.session();
     return url.includes("sign-out") ? now.signOut() : now.jmap();
   });
@@ -73,14 +75,25 @@ const App = () => {
   );
 };
 
-/** Zwei Seiten statt aller Routen: Hier zählt, was main.tsx beim An- und Abmelden tut. */
+/** Der Frame der eingebundenen App, aus den Modulen der gerade geladenen Seite wie `auth.use`. */
+const embedded: { Host: () => React.ReactNode } = { Host: () => null };
+const Framed = () => (
+  <>
+    <App />
+    <embedded.Host />
+  </>
+);
+
+/** Wenige Seiten statt aller Routen: Hier zählt, was main.tsx beim An- und Abmelden tut. */
 const testRoutes = async () => {
   const { createRootRoute, createRoute, Outlet } = await import("@tanstack/react-router");
   auth.use = (await import("@/auth/auth")).useAuth;
+  embedded.Host = (await import("@/features/embedded/embedded-host")).EmbeddedHost;
   const root = createRootRoute({ component: Outlet });
   const page = (path: string, component: () => React.ReactNode) =>
     createRoute({ getParentRoute: () => root, path, component });
-  return { routeTree: root.addChildren([page("/mail", App), page("/login", () => <p>Login</p>)]) };
+  const pages = [page("/mail", App), page("/embedded", Framed), page("/login", () => <p>Login</p>)];
+  return { routeTree: root.addChildren(pages) };
 };
 
 /** Lädt die Seite (neu): neue Module, ein leeres Dokument, dieselbe Adresse. */
@@ -161,6 +174,21 @@ describe("Abmelden", () => {
     await load();
     await screen.findByRole("button", { name: "Abmelden" });
     expect(auth.current?.client).not.toBeNull();
+  });
+
+  it.each([
+    ["hier", signOut],
+    [
+      "in einem anderen Tab",
+      async () =>
+        void signOutChannel()?.dispatchEvent(new MessageEvent("message", { data: "signed-out" })),
+    ],
+  ])("nimmt den Frame der eingebundenen App mit, abgemeldet %s", async (_name, leave) => {
+    await load("/embedded");
+    await vi.waitFor(() => expect(document.querySelector("iframe")).not.toBeNull());
+    await leave();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalled());
+    expect(document.querySelector("iframe")).toBeNull();
   });
 
   it("sagt es den anderen Tabs", async () => {

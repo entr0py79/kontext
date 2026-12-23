@@ -70,7 +70,7 @@ describe("the embedded app", () => {
     expect(env.EMBEDDED_APP_NAME).toBe("App");
   });
 
-  it.each(["https://ki.firma.test/chat?x=1", "http://10.0.0.5:8080/a/?b=c#d"])(
+  it.each(["https://ki.firma.test/chat", "http://10.0.0.5:8080/a/"])(
     "REQ3 keeps the address %s as given",
     (url) => {
       expect(read({ EMBEDDED_APP_URL: url }).EMBEDDED_APP_URL).toBe(url);
@@ -101,28 +101,53 @@ describe("the embedded app", () => {
     expect(() => read(env)).toThrow(/Einstellungen fehlen[\s\S]*BETTER_AUTH_URL/);
   });
 
+  // Cookies kennen weder Port noch Schema: Auf demselben Hostnamen bekäme die App Kontexts Sitzung.
   it.each([
     [KONTEXT, `${KONTEXT}/ki`],
     [KONTEXT, "https://kontext.firma.test:443/"],
     [`${KONTEXT}/`, "https://KONTEXT.Firma.test"],
+    [KONTEXT, "https://kontext.firma.test:8443"],
+    [KONTEXT, "http://kontext.firma.test"],
+    [KONTEXT, "http://kontext.firma.test:8080/ki"],
+    ["https://kontext.firma.test:8443", KONTEXT],
     ["http://localhost:5173", "http://localhost:5173/x"],
-  ])("REQ6 refuses an app on Kontext's own origin (%s, %s)", (own, app) => {
+    ["http://10.0.0.5:5173", "https://10.0.0.5:8080"],
+  ])("REQ6 refuses an app on Kontext's own hostname (%s, %s)", (own, app) => {
     const env = { BETTER_AUTH_URL: own, EMBEDDED_APP_URL: app };
     expect(() => read(env)).toThrow(/eigene Adresse/);
     expect(() => read(env)).toThrow(/EMBEDDED_APP_URL/);
   });
 
-  it("REQ6 compares with the default BETTER_AUTH_URL too", () => {
-    expect(() => read({ EMBEDDED_APP_URL: "http://localhost:5173/ki" })).toThrow(/eigene Adresse/);
-  });
+  it.each(["http://localhost:5173/ki", "http://localhost:3000"])(
+    "REQ6 compares with the default BETTER_AUTH_URL too (%s)",
+    (app) => {
+      expect(() => read({ EMBEDDED_APP_URL: app })).toThrow(/eigene Adresse/);
+    },
+  );
 
   it.each([
-    "https://kontext.firma.test:8443",
-    "http://kontext.firma.test",
-    "https://ki.kontext.firma.test",
-  ])("REQ6 accepts %s, another origin", (app) => {
-    const env = read({ BETTER_AUTH_URL: KONTEXT, EMBEDDED_APP_URL: app });
+    [KONTEXT, "https://ki.kontext.firma.test"],
+    [KONTEXT, "https://firma.test"],
+    [KONTEXT, "https://kontext.firma.test.andere.test"],
+    ["http://localhost:5173", "http://127.0.0.1:5173"],
+  ])("REQ6 accepts an app on another hostname (%s, %s)", (own, app) => {
+    const env = read({ BETTER_AUTH_URL: own, EMBEDDED_APP_URL: app });
     expect(env.EMBEDDED_APP_URL).toBe(app);
+  });
+
+  // Die Adresse steht ohne Sitzung unter /api/embedded-app und wörtlich im Permissions-Policy.
+  it.each([
+    "https://jonas:geheim@ki.firma.test",
+    "https://jonas@ki.firma.test",
+    "https://:geheim@ki.firma.test",
+    "https://ki.firma.test/?x=1",
+    "https://ki.firma.test/chat?token=geheim",
+    "https://ki.firma.test/#neu",
+    "http://10.0.0.5:8080/a/#d",
+  ])("REQ27 refuses %s: no user, password, query or fragment", (url) => {
+    expect(() => read({ EMBEDDED_APP_URL: url })).toThrow(
+      /Einstellungen fehlen[\s\S]*EMBEDDED_APP_URL/,
+    );
   });
 
   it.each([

@@ -34,7 +34,7 @@ vi.mock("./wiring/tasks", () => ({ mountDav: () => undefined, mountTasks: () => 
 
 const SECRET = "x".repeat(48);
 const APPS = [
-  { url: "https://ki.firma.test/chat?x=1", name: "KI", origin: "https://ki.firma.test" },
+  { url: "https://ki.firma.test/chat", name: "KI", origin: "https://ki.firma.test" },
   { url: "http://10.0.0.5:8080/", name: "Mein Chat", origin: "http://10.0.0.5:8080" },
 ];
 

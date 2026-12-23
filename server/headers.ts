@@ -11,12 +11,14 @@ const source = (url?: string) => (url ? ` ${new URL(url).origin}` : "");
 const socketSource = (url?: string) => source(url?.replace(/^http/, "ws"));
 
 /** The app's policy; Caddy adds it only where the server sent none (deploy/Caddyfile). */
-export const appPolicy = (urls: { schreibzeug?: string; livekit?: string } = {}) =>
+export const appPolicy = (
+  urls: { schreibzeug?: string; livekit?: string; embedded?: string } = {},
+): string =>
   [
     "default-src 'self'",
     "img-src 'self' data: blob: https:",
     "style-src 'self' 'unsafe-inline'",
-    `frame-src 'self' blob:${source(urls.schreibzeug)}`,
+    `frame-src 'self' blob:${source(urls.schreibzeug)}${source(urls.embedded)}`,
     `connect-src 'self'${socketSource(urls.livekit)}`,
     "font-src 'self'",
     "object-src 'none'",

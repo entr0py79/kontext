@@ -540,6 +540,36 @@ the address there, not from `kontext.env`, and would otherwise keep getting a ce
 
 The server stays lean: editing and text recognition run in the browser.
 
+### An app of your own { #eigene-app }
+
+Kontext can show one more web app of yours right after Chat, such as a chat with an AI that runs on
+your own server. It opens in a frame in the content area. In `.env`:
+
+```sh
+EMBEDDED_APP_URL=https://ki.firma.de
+EMBEDDED_APP_NAME=KI
+```
+
+Without `EMBEDDED_APP_NAME` the entry is called “App”; at most 20 characters. Then
+`docker compose -f deploy/compose.yaml up -d`. With Quadlet, enter both in `kontext.env` and the same
+address in `caddy.container` (`Environment=EMBEDDED_APP_URL=…`, for the microphone), then
+`systemctl daemon-reload` and restart Kontext and Caddy. With a reverse proxy of your own that sets
+`Permissions-Policy` or `Content-Security-Policy` itself, it must allow the app as well.
+
+- **Its own address.** The app needs an address other than Kontext's (Kontext refuses to start
+  otherwise), best under the same domain, or browsers may block its sign-in cookie.
+- **Framing.** The app must allow Kontext to frame it: `frame-ancestors` with Kontext's address in its
+  `Content-Security-Policy`, and no `X-Frame-Options`.
+- **Accounts.** The app keeps its own accounts. Signing out of Kontext does not sign out of the app,
+  which matters on shared computers.
+- **Nothing is passed on.** Kontext passes nothing to the app: no account, no cookie, no theme.
+- **Automatic sign-out.** Activity inside the frame does not count for automatic sign-out after
+  inactivity ([Company admin](#firmenverwaltung-einschalten)); Kontext may ask or sign out while
+  someone works in the app.
+- **Shortcuts.** Kontext's keyboard shortcuts do not work while the frame has the focus.
+- **Sign-in elsewhere.** A sign-in that leads the frame to a third address, such as an identity
+  provider, is blocked by Kontext's Content-Security-Policy.
+
 ### Location suggestions { #ortsvorschlage }
 
 In the “Location” field of an event, Kontext suggests addresses. For this, the Kontext server queries
@@ -1454,6 +1484,8 @@ a warning to the log.
 | `SCHREIBZEUG_URL` | empty | address of Documents; empty: no module |
 | `SCHREIBZEUG_CLIENT_SECRET` | empty | secret with which Schreibzeug signs in to Kontext |
 | `SCHREIBZEUG_VERSION` | `latest` | version of the `tristanteu/schreibzeug` image |
+| `EMBEDDED_APP_URL` | empty | address of [an app of your own](#eigene-app); empty: none |
+| `EMBEDDED_APP_NAME` | `App` | its name in the navigation, at most 20 characters |
 | `PLACES_URL` | Photon by komoot | place suggestions; empty: off ([Place suggestions](#ortsvorschlage)) |
 | `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` | – | target and password of the [backups](#5-backups) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | – | keys for an S3 target |
@@ -1487,6 +1519,8 @@ image sets `PORT=3000`, `STATIC_DIR=/app/dist`, `DATABASE_PATH=/data/kontext.db`
 | `SCHREIBZEUG_URL` | empty | address of Schreibzeug; with it, “Documents” is available |
 | `SCHREIBZEUG_CLIENT_ID` | `schreibzeug` | client ID of Schreibzeug (its `OIDC_CLIENT_ID`) |
 | `SCHREIBZEUG_CLIENT_SECRET` | empty | its `OIDC_CLIENT_SECRET`, at least 32 characters |
+| `EMBEDDED_APP_URL` | empty | address of [an app of your own](#eigene-app), http or https, not Kontext's own origin |
+| `EMBEDDED_APP_NAME` | `App` | its name in the navigation, at most 20 characters |
 | `PLACES_URL` | `https://photon.komoot.io/api/` | Photon for place suggestions; empty: off |
 | `STATIC_DIR` | empty | the built app; if set, the server serves it as well |
 | `NODE_ENV` | – | `production` in the image; otherwise the server uses development values (a fixed secret, admin and LiveKit from `dev/config.ts`) |

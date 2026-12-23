@@ -3,6 +3,8 @@
 # (for the Firmenverwaltung) STALWART_ADMIN_KEY, (for calls, with livekit.container)
 # LIVEKIT_API_SECRET and (for documents, with schreibzeug.container) SCHREIBZEUG_URL and
 # SCHREIBZEUG_CLIENT_SECRET in /opt/kontext/deploy/kontext.env (Quadlet does not expand variables).
+# Optional there: EMBEDDED_APP_URL and EMBEDDED_APP_NAME for an app of your own (then the address
+# also in caddy.container).
 [Unit]
 Description=Kontext (app and server)
 After=stalwart.service

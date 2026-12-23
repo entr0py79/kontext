@@ -33,6 +33,7 @@ x-caddy: &caddy
     MAIL_DOMAIN: ${MAIL_DOMAIN:-}
     ACME_EMAIL: ${ACME_EMAIL}
     SCHREIBZEUG_URL: ${SCHREIBZEUG_URL:-https://schreibzeug.internal}
+    EMBEDDED_APP_URL: ${EMBEDDED_APP_URL:-https://embedded.internal}
 
 services:
   # Stalwart's own DNS resolver (full recursion, DNSSEC). Spamhaus and other block lists refuse
@@ -127,6 +128,9 @@ services:
       # Documents (Schreibzeug); without the address the module is off.
       SCHREIBZEUG_URL: ${SCHREIBZEUG_URL:-}
       SCHREIBZEUG_CLIENT_SECRET: ${SCHREIBZEUG_CLIENT_SECRET:-}
+      # An app of your own in a frame; without the address there is none.
+      EMBEDDED_APP_URL: ${EMBEDDED_APP_URL:-}
+      EMBEDDED_APP_NAME: ${EMBEDDED_APP_NAME:-}
       # Place suggestions for an appointment's "Ort" (Photon); set but empty turns them off.
       PLACES_URL: ${PLACES_URL-https://photon.komoot.io/api/}
     volumes:

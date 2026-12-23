@@ -102,8 +102,10 @@
 
 	import security_headers
 	header {
-		# Camera, microphone and the screen only for Kontext itself (calls in the chat)
-		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+		# Camera and the screen only for Kontext itself (calls in the chat), the microphone also for
+		# the embedded app (EMBEDDED_APP_URL), or its frame's allow="microphone" has no effect.
+		# Without one, the placeholder names nobody.
+		Permissions-Policy "camera=(self), microphone=(self \"{$EMBEDDED_APP_URL:https://embedded.internal}\"), display-capture=(self), geolocation=()"
 		# Nur wo die Antwort keine mitbringt: Die App setzt ihre eigene (server/headers.ts), ihre
 		# Downloads und Chat-Dateien bringen "sandbox" mit, das diese nicht ersetzen darf. Im
 		# Verteiler steht Schreibzeug ohne Schema darin; eine Quelle ohne Schema gilt für das der

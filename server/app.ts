@@ -16,6 +16,7 @@ import { createCsrfCheck } from "./csrf";
 import { createSessionBlobs } from "./documents/blobs";
 import type { MailboxFolders } from "./documents/mailboxes";
 import { createDocumentsRoutes } from "./documents/routes";
+import { embeddedAppOf } from "./embedded-app";
 import type { Env } from "./env";
 import { appPolicy, withAppHeaders, withCacheRules } from "./headers";
 import { createJmapProxy } from "./jmap-proxy";
@@ -52,7 +53,11 @@ const guard = (app: Hono, env: Env) => {
     await next();
   });
   // The app's policy on its pages (headers.ts).
-  const policy = appPolicy({ schreibzeug: env.SCHREIBZEUG_URL, livekit: env.LIVEKIT_PUBLIC_URL });
+  const policy = appPolicy({
+    schreibzeug: env.SCHREIBZEUG_URL,
+    livekit: env.LIVEKIT_PUBLIC_URL,
+    embedded: env.EMBEDDED_APP_URL,
+  });
   app.use(async (c, next) => {
     await next();
     withAppHeaders(c.res.headers, policy);
@@ -128,6 +133,8 @@ export const createApp = async (env: Env) => {
   // Open like /healthz: the app's public files carry the version too, and their hashed names tell
   // one release from the next, so hiding it here would hide nothing.
   app.get("/api/version", (c) => c.json({ version: packageVersion }));
+  // Ohne Sitzung wie GET /api/documents: Die Richtlinie der Anmeldeseite nennt die Herkunft ohnehin.
+  app.get("/api/embedded-app", (c) => c.json({ app: embeddedAppOf(env) }));
   mountSignIn(app, signIn);
   const smimeAuthorities = createAuthorityStore(db);
   const company = env.STALWART_ADMIN_KEY

@@ -19,6 +19,8 @@ Environment=KONTEXT_DOMAIN=kontext.firma.de
 Environment=MAIL_DOMAIN=firma.de
 Environment=ACME_EMAIL=admin@firma.de
 Environment=SCHREIBZEUG_URL=https://dokumente.firma.de
+# Only with an app of your own: the same address as EMBEDDED_APP_URL in kontext.env (the microphone)
+#Environment=EMBEDDED_APP_URL=https://ki.firma.de
 
 # Gehärtet: nur das Recht, die Ports 80/443 zu binden; schreibgeschützt außer den Volumes /data und
 # /config

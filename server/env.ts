@@ -27,7 +27,19 @@ const secret = () =>
 const optional = <T extends z.ZodType>(type: T) =>
   z.preprocess((v) => v || undefined, type.optional());
 
-const schema = z.object({
+/**
+ * Ob die eingebundene App eine andere Herkunft hat als Kontext: Auf derselben könnte sie die API von
+ * Kontext mit der Sitzung der Person aufrufen. Wahr auch ohne App und solange eine der Adressen keine
+ * ist: Das meldet ihre eigene Prüfung. `canParse` zuerst, denn zod führt diese Prüfung auch nach einem
+ * solchen Fehler aus, und `new URL` würfe dann einen nackten TypeError.
+ */
+const hasOwnOrigin = (env: { EMBEDDED_APP_URL?: string; BETTER_AUTH_URL: string }): boolean => {
+  const { EMBEDDED_APP_URL: app, BETTER_AUTH_URL: own } = env;
+  if (!app || !URL.canParse(app) || !URL.canParse(own)) return true;
+  return new URL(app).origin !== new URL(own).origin;
+};
+
+const settings = z.object({
   /** Where the server listens. */
   PORT: z.coerce.number().default(18090),
   /** Stalwart's HTTP listener, reached directly (not through Caddy). */
@@ -113,12 +125,26 @@ const schema = z.object({
   /** The secret Schreibzeug sends with the code (its OIDC_CLIENT_SECRET), at least 32 characters. */
   SCHREIBZEUG_CLIENT_SECRET: optional(secret()),
   /**
+   * Eine weitere App, die Kontext in einem Frame zeigt: wo Browser sie erreichen. Ohne Angabe bleibt
+   * alles, wie es ist. Ihr Name steht in der Navigation.
+   */
+  EMBEDDED_APP_URL: optional(z.url({ protocol: /^https?$/ })),
+  EMBEDDED_APP_NAME: z.preprocess(
+    (v) => (typeof v === "string" && v.trim()) || undefined,
+    z.string().max(20).default("App"),
+  ),
+  /**
    * Place suggestions for an appointment's "Ort": a Photon search address (komoot/photon, /api).
    * What people type there goes to it from the server; empty turns the suggestions off.
    */
   PLACES_URL: z.union([z.literal(""), z.url()]).default("https://photon.komoot.io/api/"),
   /** The built app (dist/); when set, the server delivers it too. Empty in dev (Vite does). */
   STATIC_DIR: z.string().optional(),
+});
+
+const schema = settings.refine(hasOwnOrigin, {
+  path: ["EMBEDDED_APP_URL"],
+  message: "braucht eine eigene Adresse, nicht die von Kontext",
 });
 
 export type Env = z.infer<typeof schema>;

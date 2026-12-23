@@ -15,7 +15,8 @@ export const EMBEDDED_PATH = "/embedded";
 export const EmbeddedHost = (): ReactNode => {
   const app = useEmbeddedApp();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const active = pathname === EMBEDDED_PATH;
+  // Auch mit Schrägstrich am Ende: Die Route passt darauf und zeigt selbst nichts.
+  const active = pathname === EMBEDDED_PATH || pathname === `${EMBEDDED_PATH}/`;
   const [visited, setVisited] = useState(active);
   useEffect(() => {
     if (active) setVisited(true);

@@ -556,8 +556,17 @@ address in `caddy.container` (`Environment=EMBEDDED_APP_URL=…`, for the microp
 `systemctl daemon-reload` and restart Kontext and Caddy. With a reverse proxy of your own that sets
 `Permissions-Policy` or `Content-Security-Policy` itself, it must allow the app as well.
 
-- **Its own address.** The app needs an address other than Kontext's (Kontext refuses to start
-  otherwise), best under the same domain, or browsers may block its sign-in cookie.
+- **Its own host name.** The app needs a host name other than Kontext's, best under the same domain
+  (`ki.firma.de` beside `kontext.firma.de`), or browsers may block its sign-in cookie. Another port or
+  `http` instead of `https` on Kontext's host name is not enough: cookies ignore both, and the app
+  would receive Kontext's session cookie.
+- **A plain address.** No user name or password, no query (`?`) and no fragment (`#`): anyone can
+  read the address at `/api/embedded-app`, and Caddy writes it into a header.
+- **What Kontext refuses.** With the same host name, a user name or password, or a query or fragment,
+  Kontext does not start and names `EMBEDDED_APP_URL` in its log.
+- **Changing the address.** A device that already has Kontext cached gets a new or changed address
+  into its Content-Security-Policy only with the next Kontext update, as the service worker keeps the
+  page together with its policy. Until then, the app's frame stays empty there.
 - **Framing.** The app must allow Kontext to frame it: `frame-ancestors` with Kontext's address in its
   `Content-Security-Policy`, and no `X-Frame-Options`.
 - **Accounts.** The app keeps its own accounts. Signing out of Kontext does not sign out of the app,
@@ -1519,7 +1528,7 @@ image sets `PORT=3000`, `STATIC_DIR=/app/dist`, `DATABASE_PATH=/data/kontext.db`
 | `SCHREIBZEUG_URL` | empty | address of Schreibzeug; with it, “Documents” is available |
 | `SCHREIBZEUG_CLIENT_ID` | `schreibzeug` | client ID of Schreibzeug (its `OIDC_CLIENT_ID`) |
 | `SCHREIBZEUG_CLIENT_SECRET` | empty | its `OIDC_CLIENT_SECRET`, at least 32 characters |
-| `EMBEDDED_APP_URL` | empty | address of [an app of your own](#eigene-app), http or https, not Kontext's own origin |
+| `EMBEDDED_APP_URL` | empty | address of [an app of your own](#eigene-app): http or https, another host name than Kontext's, no user, password, query or fragment |
 | `EMBEDDED_APP_NAME` | `App` | its name in the navigation, at most 20 characters |
 | `PLACES_URL` | `https://photon.komoot.io/api/` | Photon for place suggestions; empty: off |
 | `STATIC_DIR` | empty | the built app; if set, the server serves it as well |

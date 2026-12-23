@@ -28,15 +28,26 @@ const optional = <T extends z.ZodType>(type: T) =>
   z.preprocess((v) => v || undefined, type.optional());
 
 /**
- * Ob die eingebundene App eine andere Herkunft hat als Kontext: Auf derselben könnte sie die API von
- * Kontext mit der Sitzung der Person aufrufen. Wahr auch ohne App und solange eine der Adressen keine
- * ist: Das meldet ihre eigene Prüfung. `canParse` zuerst, denn zod führt diese Prüfung auch nach einem
- * solchen Fehler aus, und `new URL` würfe dann einen nackten TypeError.
+ * Ob die eingebundene App einen anderen Hostnamen hat als Kontext: Cookies kennen weder Port noch
+ * Schema, auf demselben bekäme sie also Kontexts Sitzung. Wahr auch ohne App und solange eine der
+ * Adressen keine ist: Das meldet ihre eigene Prüfung. `canParse` zuerst, denn zod führt diese Prüfung
+ * auch nach einem solchen Fehler aus, und `new URL` würfe dann einen nackten TypeError.
  */
-const hasOwnOrigin = (env: { EMBEDDED_APP_URL?: string; BETTER_AUTH_URL: string }): boolean => {
+const hasOwnHostname = (env: { EMBEDDED_APP_URL?: string; BETTER_AUTH_URL: string }): boolean => {
   const { EMBEDDED_APP_URL: app, BETTER_AUTH_URL: own } = env;
   if (!app || !URL.canParse(app) || !URL.canParse(own)) return true;
-  return new URL(app).origin !== new URL(own).origin;
+  return new URL(app).hostname !== new URL(own).hostname;
+};
+
+/**
+ * Ohne Nutzer, Passwort, Abfrage und Fragment: Die Adresse steht ohne Sitzung unter
+ * /api/embedded-app und wörtlich im Permissions-Policy. Auch ein "?" oder "#" ohne etwas dahinter,
+ * das `URL` als leer meldet. Wahr, wenn es keine Adresse ist: Das meldet ihre eigene Prüfung.
+ */
+const isPlainAddress = (address: string): boolean => {
+  if (!URL.canParse(address)) return true;
+  const { username, password } = new URL(address);
+  return !username && !password && !/[?#]/.test(address);
 };
 
 const settings = z.object({
@@ -128,7 +139,14 @@ const settings = z.object({
    * Eine weitere App, die Kontext in einem Frame zeigt: wo Browser sie erreichen. Ohne Angabe bleibt
    * alles, wie es ist. Ihr Name steht in der Navigation.
    */
-  EMBEDDED_APP_URL: optional(z.url({ protocol: /^https?$/ })),
+  EMBEDDED_APP_URL: optional(
+    z
+      .url({ protocol: /^https?$/ })
+      .refine(
+        isPlainAddress,
+        "nur die Adresse, ohne Nutzer, Passwort, Abfrage (?) und Fragment (#)",
+      ),
+  ),
   EMBEDDED_APP_NAME: z.preprocess(
     (v) => (typeof v === "string" && v.trim()) || undefined,
     z.string().max(20).default("App"),
@@ -142,9 +160,10 @@ const settings = z.object({
   STATIC_DIR: z.string().optional(),
 });
 
-const schema = settings.refine(hasOwnOrigin, {
+const schema = settings.refine(hasOwnHostname, {
   path: ["EMBEDDED_APP_URL"],
-  message: "braucht eine eigene Adresse, nicht die von Kontext",
+  message:
+    "braucht eine eigene Adresse: einen anderen Hostnamen als Kontext, ein Port genügt nicht",
 });
 
 export type Env = z.infer<typeof schema>;

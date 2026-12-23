@@ -9,8 +9,9 @@ Steps that an update needs beyond raising the version are marked **Upgrade**.
 
 - An app of your own: with `EMBEDDED_APP_URL` and `EMBEDDED_APP_NAME`, Kontext shows one more web app
   right after Chat, in a frame that stays as it was when you switch to Mail and back. The app needs
-  its own address and must allow Kontext to frame it; it keeps its own accounts. With your own
-  Quadlet files or Caddyfile, take over the new lines for the microphone
+  a host name other than Kontext's and must allow Kontext to frame it; it keeps its own accounts.
+  Devices with Kontext already cached show a later change of the address only after the next Kontext
+  update. With your own Quadlet files or Caddyfile, take over the new lines for the microphone
   ([installation](https://kontext.email/installation.html#eigene-app)).
 - Mail: Enter in the recipient or subject field no longer sends the mail but goes on to the next
   field; Ctrl+Enter (Cmd+Enter on a Mac) and “Send” do. Without a subject or text, Kontext asks before

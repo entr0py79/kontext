@@ -31,7 +31,7 @@ const openUnderMore = async (page: Page) => {
 };
 
 test.describe("Eingebundene App", () => {
-  test("REQ24 bleibt beim Wechsel zu Mail, wie sie war", async ({ page }) => {
+  test("bleibt beim Wechsel zu Mail, wie sie war", async ({ page }) => {
     await setUpApp(page);
     await login(page);
     await apps(page).getByRole("link", { name: "KI" }).click();
@@ -48,9 +48,7 @@ test.describe("Eingebundene App", () => {
     expect(page.context().pages()).toHaveLength(1);
   });
 
-  test("REQ25 steht am Handy unter „Mehr“, mit der Tab-Leiste darunter @phone", async ({
-    page,
-  }) => {
+  test("steht am Handy unter „Mehr“, mit der Tab-Leiste darunter @phone", async ({ page }) => {
     await setUpApp(page);
     await login(page);
     await openUnderMore(page);
@@ -61,7 +59,7 @@ test.describe("Eingebundene App", () => {
     expect(bar.y).toBeGreaterThanOrEqual(app.y + app.height - 1);
   });
 
-  test("REQ25 lässt am Handy die Tab-Leiste, wenn die App nicht lädt @phone", async ({ page }) => {
+  test("lässt am Handy die Tab-Leiste, wenn die App nicht lädt @phone", async ({ page }) => {
     await setUpApp(page);
     await page.route(`${APP}**`, (route) => route.abort());
     await login(page);
@@ -70,7 +68,7 @@ test.describe("Eingebundene App", () => {
     await expect(apps(page)).toBeVisible();
   });
 
-  test("REQ26 sagt ohne eingerichtete App, dass es keine gibt", async ({ page }) => {
+  test("sagt ohne eingerichtete App, dass es keine gibt", async ({ page }) => {
     await login(page);
     await page.goto("/embedded");
     await expect(

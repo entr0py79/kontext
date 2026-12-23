@@ -45,26 +45,26 @@ const appWith = (url: string, name: string) =>
   serverWith({ EMBEDDED_APP_URL: url, EMBEDDED_APP_NAME: name });
 
 describe("embeddedAppOf", () => {
-  it.each(APPS)("REQ9 gives the address as set and the name ($name)", ({ url, name }) => {
+  it.each(APPS)("gives the address as set and the name ($name)", ({ url, name }) => {
     expect(embeddedAppOf({ EMBEDDED_APP_URL: url, EMBEDDED_APP_NAME: name })).toEqual({
       url,
       name,
     });
   });
 
-  it.each(["App", "KI"])("REQ9 is null without an address, also with the name %s", (name) => {
+  it.each(["App", "KI"])("is null without an address, also with the name %s", (name) => {
     expect(embeddedAppOf({ EMBEDDED_APP_URL: undefined, EMBEDDED_APP_NAME: name })).toBeNull();
   });
 });
 
 describe("GET /api/embedded-app", () => {
-  it.each(APPS)("REQ9 answers without a session with $name", async ({ url, name }) => {
+  it.each(APPS)("answers without a session with $name", async ({ url, name }) => {
     const response = await (await appWith(url, name)).request("/api/embedded-app");
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ app: { url, name } });
   });
 
-  it("REQ9 answers { app: null } without an app", async () => {
+  it("answers { app: null } without an app", async () => {
     const response = await (await serverWith({})).request("/api/embedded-app");
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ app: null });
@@ -78,11 +78,11 @@ describe("the policy on the server's pages", () => {
       ?.split("; ")
       .find((directive) => directive.startsWith("frame-src"));
 
-  it.each(APPS)("REQ10 lets the pages frame $origin", async ({ url, name, origin }) => {
+  it.each(APPS)("lets the pages frame $origin", async ({ url, name, origin }) => {
     expect(await frameSrc(await appWith(url, name))).toBe(`frame-src 'self' blob: ${origin}`);
   });
 
-  it("REQ10 guard: names no other frame without an app", async () => {
+  it("names no other frame without an app", async () => {
     expect(await frameSrc(await serverWith({}))).toBe("frame-src 'self' blob:");
   });
 });

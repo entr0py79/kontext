@@ -80,7 +80,7 @@ const shownFrame = () =>
 const classes = (element: Element) => [...element.closest("main")!.classList];
 
 describe("EmbeddedHost", () => {
-  it.each(["/mail", "/documents", "/settings"])("REQ19 makes no frame on %s", async (path) => {
+  it.each(["/mail", "/documents", "/settings"])("makes no frame on %s", async (path) => {
     serverHas(KI);
     known(KI);
     const { container } = open(path);
@@ -91,14 +91,14 @@ describe("EmbeddedHost", () => {
   it.each([
     ["there is none", async () => Response.json({ app: null })],
     ["the server fails", async () => new Response("", { status: 500 })],
-  ])("REQ19 shows nothing on /embedded when %s", async (_, answer) => {
+  ])("shows nothing on /embedded when %s", async (_, answer) => {
     vi.stubGlobal("fetch", answer);
     const { container } = open("/embedded");
     await answered();
     expect(container.innerHTML).toBe("");
   });
 
-  it.each(APPS)("REQ20 frames $name as set, without a sandbox", async (app) => {
+  it.each(APPS)("frames $name as set, without a sandbox", async (app) => {
     serverHas(app);
     open("/embedded");
     const iframe = await shownFrame();
@@ -111,7 +111,7 @@ describe("EmbeddedHost", () => {
     expect(iframe.hasAttribute("sandbox")).toBe(false);
   });
 
-  it("REQ20 shows the frame in a main with the tab bar below", async () => {
+  it("shows the frame in a main with the tab bar below", async () => {
     serverHas(KI);
     open("/embedded");
     const iframe = await shownFrame();
@@ -122,7 +122,7 @@ describe("EmbeddedHost", () => {
     expect(classes(iframe)).not.toContain("hidden");
   });
 
-  it.each(["/mail", "/calendar"])("REQ21 keeps the frame, hidden, while on %s", async (other) => {
+  it.each(["/mail", "/calendar"])("keeps the frame, hidden, while on %s", async (other) => {
     serverHas(KI);
     const view = open("/embedded");
     const iframe = await shownFrame();
@@ -134,7 +134,7 @@ describe("EmbeddedHost", () => {
     expect(classes(iframe)).not.toContain("hidden");
   });
 
-  it("REQ21 makes the frame on the first visit from another page and keeps it", async () => {
+  it("makes the frame on the first visit from another page and keeps it", async () => {
     serverHas(KI);
     known(KI);
     const view = open("/mail");
@@ -146,7 +146,7 @@ describe("EmbeddedHost", () => {
     expect(classes(iframe)).toContain("hidden");
   });
 
-  it("REQ22 listens for no messages from the frame", async () => {
+  it("listens for no messages from the frame", async () => {
     const listen = vi.spyOn(window, "addEventListener");
     serverHas(KI);
     open("/embedded");
@@ -154,7 +154,7 @@ describe("EmbeddedHost", () => {
     expect(listen.mock.calls.map(([type]) => type)).not.toContain("message");
   });
 
-  it.each(APPS)("REQ23 keeps $name hidden when it answers after leaving", async (app) => {
+  it.each(APPS)("keeps $name hidden when it answers after leaving", async (app) => {
     const server = heldAnswer();
     const view = open("/embedded");
     view.go("/mail");
@@ -181,7 +181,7 @@ describe("the page /embedded", () => {
     );
   };
 
-  it("REQ26 says in a main that no app is set up, with the tab bar below", async () => {
+  it("says in a main that no app is set up, with the tab bar below", async () => {
     serverHas(null);
     await visit();
     const notice = await screen.findByText(m.embedded_missing());
@@ -190,14 +190,14 @@ describe("the page /embedded", () => {
     screen.getByRole("navigation", { name: "Apps" });
   });
 
-  it.each(APPS)("REQ26 shows nothing of its own when there is $name", async (app) => {
+  it.each(APPS)("shows nothing of its own when there is $name", async (app) => {
     serverHas(app);
     const { container } = await visit();
     await answered();
     await waitFor(() => expect(container.innerHTML).toBe(""));
   });
 
-  it("REQ26 shows nothing while asking", async () => {
+  it("shows nothing while asking", async () => {
     heldAnswer();
     const { container } = await visit();
     await act(async () => {});

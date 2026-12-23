@@ -39,7 +39,7 @@ const settled = (client: QueryClient) =>
   );
 
 describe("useEmbeddedApp", () => {
-  it.each(APPS)("REQ17 is undefined while asking, then $name", async (app) => {
+  it.each(APPS)("is undefined while asking, then $name", async (app) => {
     const fetch = answering(async () => Response.json({ app }));
     const { result } = open();
     expect(result.current).toBeUndefined();
@@ -47,14 +47,14 @@ describe("useEmbeddedApp", () => {
     expect(fetch.mock.calls).toEqual([["/api/embedded-app", { credentials: "same-origin" }]]);
   });
 
-  it("REQ17 is null when there is no app", async () => {
+  it("is null when there is no app", async () => {
     answering(async () => Response.json({ app: null }));
     const { result } = open();
     expect(result.current).toBeUndefined();
     await waitFor(() => expect(result.current).toBeNull());
   });
 
-  it("REQ17 asks once: the answer is kept", async () => {
+  it("asks once: the answer is kept", async () => {
     const fetch = answering(async () => Response.json({ app: APPS[0] }));
     const client = newClient();
     const first = open(client);
@@ -69,7 +69,7 @@ describe("useEmbeddedApp", () => {
     ["status 404", async () => new Response("Not found", { status: 404 })],
     ["a page instead of JSON", async () => new Response("<!doctype html><p>Kontext</p>")],
     ["no connection", () => Promise.reject(new TypeError("Failed to fetch"))],
-  ])("REQ18 is null after %s", async (_, answer) => {
+  ])("is null after %s", async (_, answer) => {
     answering(answer);
     const client = newClient();
     const { result } = open(client);
@@ -77,7 +77,7 @@ describe("useEmbeddedApp", () => {
     await waitFor(() => expect(result.current).toBeNull());
   });
 
-  it.each(APPS)("REQ18 asks again after a failure and finds $name", async (app) => {
+  it.each(APPS)("asks again after a failure and finds $name", async (app) => {
     const client = newClient();
     answering(async () => new Response("", { status: 502 }));
     const first = open(client);
@@ -90,7 +90,7 @@ describe("useEmbeddedApp", () => {
 });
 
 describe("the demo", () => {
-  it("REQ17 answers that it has no other app", async () => {
+  it("answers that it has no other app", async () => {
     const url = new URL("https://demo.test/api/embedded-app");
     const response = await handleApi(createStore(), new Request(url), url);
     expect(response.status).toBe(200);

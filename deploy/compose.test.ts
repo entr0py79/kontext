@@ -252,7 +252,7 @@ describe("the embedded app in the deployment", () => {
   it.each([
     ["https://ki.firma.test", "KI"],
     ["https://chat.andere.test/x", "Mein Chat"],
-  ])("REQ12 hands %s and %s from .env to Kontext, the address to Caddy", (url, name) => {
+  ])("hands %s and %s from .env to Kontext, the address to Caddy", (url, name) => {
     const https = services("https", set(url, `"${name}"`));
     const proxy = services("proxy", set(url, `"${name}"`));
     expect(env(https, "kontext").EMBEDDED_APP_URL).toBe(url);
@@ -261,7 +261,7 @@ describe("the embedded app in the deployment", () => {
     expect(env(proxy, "caddy-http").EMBEDDED_APP_URL).toBe(url);
   });
 
-  it("REQ12 gives Kontext two empty strings with .env.example as it is", () => {
+  it("gives Kontext two empty strings with .env.example as it is", () => {
     const kontext = env(services(null), "kontext");
     expect(kontext.EMBEDDED_APP_URL).toBe("");
     expect(kontext.EMBEDDED_APP_NAME).toBe("");
@@ -270,7 +270,7 @@ describe("the embedded app in the deployment", () => {
   it.each([
     ["https", "caddy"],
     ["proxy", "caddy-http"],
-  ])("REQ12 gives %s's %s the placeholder without an app, also set empty", (profile, name) => {
+  ])("gives %s's %s the placeholder without an app, also set empty", (profile, name) => {
     for (const extra of ["", "EMBEDDED_APP_URL="]) {
       expect(env(services(profile, { extra }), name).EMBEDDED_APP_URL).toBe(
         "https://embedded.internal",
@@ -278,19 +278,19 @@ describe("the embedded app in the deployment", () => {
     }
   });
 
-  it("REQ12 offers both settings in .env.example, commented out", () => {
+  it("offers both settings in .env.example, commented out", () => {
     const example = file(".env.example");
     expect(example).toMatch(/^#EMBEDDED_APP_URL=https:\/\/\S+$/m);
     expect(example).toMatch(/^#EMBEDDED_APP_NAME=\S+$/m);
   });
 
-  it("REQ12 names both settings for the Quadlet of Kontext", () => {
+  it("names both settings for the Quadlet of Kontext", () => {
     const unit = file("quadlet", "kontext.container");
     expect(unit).toMatch(/^#.*EMBEDDED_APP_URL/m);
     expect(unit).toMatch(/^#.*EMBEDDED_APP_NAME/m);
   });
 
-  it("REQ12 offers the address to the Quadlet of Caddy, commented out", () => {
+  it("offers the address to the Quadlet of Caddy, commented out", () => {
     expect(file("quadlet", "caddy.container")).toMatch(
       /^#Environment=EMBEDDED_APP_URL=https:\/\/\S+$/m,
     );

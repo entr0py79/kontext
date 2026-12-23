@@ -65,18 +65,18 @@ const shownFrame = () =>
   });
 
 describe("/embedded/", () => {
-  it.each(["/embedded", "/embedded/"])("REQ28 shows the app when opened at %s", async (path) => {
+  it.each(["/embedded", "/embedded/"])("shows the app when opened at %s", async (path) => {
     await open(path, APP);
     await shownFrame();
   });
 
-  it("REQ28 shows the app when reached from another page", async () => {
+  it("shows the app when reached from another page", async () => {
     const router = await open("/mail", APP);
     await act(() => router.navigate({ href: "/embedded/" }));
     await shownFrame();
   });
 
-  it("REQ28 says that no app is set up", async () => {
+  it("says that no app is set up", async () => {
     await open("/embedded/", null);
     await screen.findByText(m.embedded_missing());
   });

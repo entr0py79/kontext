@@ -77,43 +77,43 @@ const embeddedOf = (items: ReturnType<typeof useNavItems>) =>
   items.find((item) => item.to === "/embedded");
 
 describe("useNavItems with an embedded app", () => {
-  it("REQ13 puts it after Chat and before Documents", () => {
+  it("puts it after Chat and before Documents", () => {
     const items = withFacts(useNavItems, { documents: true, embedded: "KI" });
     expect(paths(items)).toEqual([...CORE, "/embedded", "/documents"]);
     expect(embeddedOf(items)?.label()).toBe("KI");
   });
 
-  it("REQ13 names it as set and gives it the Bot icon, without Documents too", () => {
+  it("names it as set and gives it the Bot icon, without Documents too", () => {
     const items = withFacts(useNavItems, { embedded: "Mein Chat" });
     expect(paths(items)).toEqual([...CORE, "/embedded"]);
     expect(embeddedOf(items)?.label()).toBe("Mein Chat");
     expect(embeddedOf(items)?.icon).toBe(Bot);
   });
 
-  it("REQ14 guard: is in none of the lists without an app", () => {
+  it("is in none of the lists without an app", () => {
     const facts = { documents: true, phone: true };
     for (const hook of [useNavItems, usePhoneApps, useTabItems, useMoreItems]) {
       expect(paths(withFacts(hook, facts))).not.toContain("/embedded");
     }
   });
 
-  it("REQ14 guard: is absent without a provider", () => {
+  it("is absent without a provider", () => {
     expect(paths(renderHook(useNavItems).result.current)).toEqual(CORE);
   });
 });
 
 describe("useShortcutItems", () => {
-  it("REQ15 keeps Documents sixth and puts the app seventh", () => {
+  it("keeps Documents sixth and puts the app seventh", () => {
     const items = withFacts(useShortcutItems, { documents: true, phone: true, embedded: "KI" });
     expect(paths(items)).toEqual([...CORE, "/documents", "/embedded"]);
   });
 
-  it("REQ15 makes the app sixth without Documents", () => {
+  it("makes the app sixth without Documents", () => {
     const items = withFacts(useShortcutItems, { embedded: "AI" });
     expect(paths(items)).toEqual([...CORE, "/embedded"]);
   });
 
-  it("REQ15 has the apps of the rail without an app", () => {
+  it("has the apps of the rail without an app", () => {
     const items = withFacts(useShortcutItems, { documents: true });
     expect(paths(items)).toEqual([...CORE, "/documents"]);
   });
@@ -122,7 +122,7 @@ describe("useShortcutItems", () => {
 describe("the embedded app on the phone", () => {
   const facts = { documents: true, phone: true, embedded: "KI" };
 
-  it("REQ16 waits under More with the default tab bar", () => {
+  it("waits under More with the default tab bar", () => {
     expect(paths(withFacts(useMoreItems, facts))).toEqual([
       "/contacts",
       "/embedded",
@@ -135,13 +135,13 @@ describe("the embedded app on the phone", () => {
   it.each([
     [["/embedded", "/mail", "/calendar", "/chat"]],
     [["/mail", "/chat", "/embedded", "/documents"]],
-  ])("REQ16 moves into the tab bar when chosen (%j)", (choice) => {
+  ])("moves into the tab bar when chosen (%j)", (choice) => {
     setTabChoice(choice);
     expect(paths(withFacts(useTabItems, facts))).toEqual(choice);
     expect(paths(withFacts(useMoreItems, facts))).not.toContain("/embedded");
   });
 
-  it("REQ14 guard: drops a chosen app that is no longer set up", () => {
+  it("drops a chosen app that is no longer set up", () => {
     setTabChoice(["/embedded", "/mail", "/calendar", "/chat"]);
     expect(paths(withFacts(useTabItems, {}))).toEqual(["/mail", "/calendar", "/chat", "/tasks"]);
   });
@@ -158,14 +158,14 @@ describe("AppShell", () => {
   const press = (key: string) => fireEvent.keyDown(document.body, { key });
   const app = (name: string) => ({ url: "https://ki.firma.test", name });
 
-  it.each(["KI", "Mein Chat"])("REQ13 shows %s from the server in the rail", (name) => {
+  it.each(["KI", "Mein Chat"])("shows %s from the server in the rail", (name) => {
     server.app = app(name);
     renderShell();
     const link = within(rail()).getByRole("link", { name });
     expect(link.getAttribute("href")).toBe("/embedded");
   });
 
-  it("REQ15 opens Documents with 6 and the app with 7", () => {
+  it("opens Documents with 6 and the app with 7", () => {
     server.app = app("KI");
     server.documents = "https://dokumente.firma.test";
     renderShell();
@@ -174,14 +174,14 @@ describe("AppShell", () => {
     expect(server.navigate.mock.calls).toEqual([[{ to: "/documents" }], [{ to: "/embedded" }]]);
   });
 
-  it("REQ15 opens the app with 6 without Documents", () => {
+  it("opens the app with 6 without Documents", () => {
     server.app = app("KI");
     renderShell();
     press("6");
     expect(server.navigate.mock.calls).toEqual([[{ to: "/embedded" }]]);
   });
 
-  it("REQ14 guard: has no entry and no seventh key without an app", () => {
+  it("has no entry and no seventh key without an app", () => {
     server.documents = "https://dokumente.firma.test";
     renderShell();
     press("7");

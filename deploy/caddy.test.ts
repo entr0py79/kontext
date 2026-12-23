@@ -262,14 +262,14 @@ describe("Permissions-Policy for the embedded app", () => {
     (await send(port, "kontext.firma.test", "/")).headers["permissions-policy"];
 
   it.each(["https://ki.firma.test", "http://10.0.0.5:8080"])(
-    "REQ11 gives the microphone to %s as well",
+    "gives the microphone to %s as well",
     async (app) => {
       const port = await startDistributor(undefined, { EMBEDDED_APP_URL: app });
       expect(await sent(port)).toBe(policy(app));
     },
   );
 
-  it("REQ11 names a placeholder that answers nobody without an app", async () => {
+  it("names a placeholder that answers nobody without an app", async () => {
     const port = await startDistributor();
     expect(await sent(port)).toBe(policy("https://embedded.internal"));
   });

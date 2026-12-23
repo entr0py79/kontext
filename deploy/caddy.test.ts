@@ -72,7 +72,10 @@ const testCaddyfile = (httpPort: number, httpsPort: number): string => {
 };
 
 /** Caddy wie der Dienst caddy-http in deploy/compose.yaml (Profil "proxy"). */
-const startDistributor = async (trustedProxies?: string): Promise<number> => {
+const startDistributor = async (
+  trustedProxies?: string,
+  extra: NodeJS.ProcessEnv = {},
+): Promise<number> => {
   const [httpPort, httpsPort] = [await freePort(), await freePort()];
   const file = join(root, `Caddyfile-${httpPort}`);
   writeFileSync(file, testCaddyfile(httpPort, httpsPort));
@@ -85,6 +88,7 @@ const startDistributor = async (trustedProxies?: string): Promise<number> => {
     ACME_EMAIL: "kontext@localhost.invalid",
     // so, wie es der Befehl von caddy-http aus https://dokumente.firma.test macht
     SCHREIBZEUG_URL: "dokumente.firma.test",
+    ...extra,
   };
   if (trustedProxies !== undefined) env.KONTEXT_TRUSTED_PROXIES = trustedProxies;
   const child = spawn(caddy, ["run", "--config", file, "--adapter", "caddyfile"], { env });
@@ -247,5 +251,26 @@ describe("Caddy as the HTTP distributor behind a reverse proxy", () => {
     const { ms, encoding } = await firstLiveEvent(port);
     expect(encoding).toBeUndefined();
     expect(ms).toBeLessThan(2000);
+  });
+});
+
+describe("Permissions-Policy for the embedded app", () => {
+  // Ohne den Ursprung hier hat allow="microphone" am Frame keine Wirkung.
+  const policy = (app: string) =>
+    `camera=(self), microphone=(self "${app}"), display-capture=(self), geolocation=()`;
+  const sent = async (port: number) =>
+    (await send(port, "kontext.firma.test", "/")).headers["permissions-policy"];
+
+  it.each(["https://ki.firma.test", "http://10.0.0.5:8080"])(
+    "REQ11 gives the microphone to %s as well",
+    async (app) => {
+      const port = await startDistributor(undefined, { EMBEDDED_APP_URL: app });
+      expect(await sent(port)).toBe(policy(app));
+    },
+  );
+
+  it("REQ11 names a placeholder that answers nobody without an app", async () => {
+    const port = await startDistributor();
+    expect(await sent(port)).toBe(policy("https://embedded.internal"));
   });
 });

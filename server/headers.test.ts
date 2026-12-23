@@ -151,3 +151,29 @@ describe("private Antworten", () => {
     expect(page.has("cache-control")).toBe(false);
   });
 });
+
+describe("the app's policy with an embedded app", () => {
+  const withFrame = (frame: string) =>
+    appPolicy().replace("frame-src 'self' blob:;", `frame-src ${frame};`);
+
+  it.each([
+    ["https://ki.firma.test/chat", "https://ki.firma.test"],
+    ["http://localhost:8181/x?y=1", "http://localhost:8181"],
+  ])("REQ10 lets %s into a frame by its origin, and changes nothing else", (url, origin) => {
+    expect(appPolicy({ embedded: url })).toBe(withFrame(`'self' blob: ${origin}`));
+  });
+
+  it("REQ10 names Schreibzeug first, then the embedded app", () => {
+    const policy = appPolicy({
+      embedded: "https://ki.firma.test/",
+      schreibzeug: "https://dokumente.firma.test/",
+    });
+    expect(policy).toBe(
+      withFrame("'self' blob: https://dokumente.firma.test https://ki.firma.test"),
+    );
+  });
+
+  it("REQ10 guard: without an app the frames stay as before", () => {
+    expect(appPolicy({ embedded: undefined })).toContain("frame-src 'self' blob:;");
+  });
+});

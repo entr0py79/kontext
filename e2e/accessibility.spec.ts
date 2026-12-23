@@ -18,6 +18,7 @@ const PAGES = [
   "/tasks",
   "/settings",
   "/documents",
+  "/embedded",
 ];
 
 const violations = async (page: Page) => {

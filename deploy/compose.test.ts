@@ -241,3 +241,58 @@ describe("hardening of the helper services", () => {
       expect(unit(name)).not.toMatch(/^AddCapability=/m);
   });
 });
+
+describe("the embedded app in the deployment", () => {
+  const env = (all: Record<string, Service>, name: string) => all[name]?.environment ?? {};
+  const file = (...path: string[]) => readFileSync(join(deploy, ...path), "utf8");
+  const set = (url: string, name: string) => ({
+    extra: `EMBEDDED_APP_URL=${url}\nEMBEDDED_APP_NAME=${name}`,
+  });
+
+  it.each([
+    ["https://ki.firma.test", "KI"],
+    ["https://chat.andere.test/x", "Mein Chat"],
+  ])("REQ12 hands %s and %s from .env to Kontext, the address to Caddy", (url, name) => {
+    const https = services("https", set(url, `"${name}"`));
+    const proxy = services("proxy", set(url, `"${name}"`));
+    expect(env(https, "kontext").EMBEDDED_APP_URL).toBe(url);
+    expect(env(https, "kontext").EMBEDDED_APP_NAME).toBe(name);
+    expect(env(https, "caddy").EMBEDDED_APP_URL).toBe(url);
+    expect(env(proxy, "caddy-http").EMBEDDED_APP_URL).toBe(url);
+  });
+
+  it("REQ12 gives Kontext two empty strings with .env.example as it is", () => {
+    const kontext = env(services(null), "kontext");
+    expect(kontext.EMBEDDED_APP_URL).toBe("");
+    expect(kontext.EMBEDDED_APP_NAME).toBe("");
+  });
+
+  it.each([
+    ["https", "caddy"],
+    ["proxy", "caddy-http"],
+  ])("REQ12 gives %s's %s the placeholder without an app, also set empty", (profile, name) => {
+    for (const extra of ["", "EMBEDDED_APP_URL="]) {
+      expect(env(services(profile, { extra }), name).EMBEDDED_APP_URL).toBe(
+        "https://embedded.internal",
+      );
+    }
+  });
+
+  it("REQ12 offers both settings in .env.example, commented out", () => {
+    const example = file(".env.example");
+    expect(example).toMatch(/^#EMBEDDED_APP_URL=https:\/\/\S+$/m);
+    expect(example).toMatch(/^#EMBEDDED_APP_NAME=\S+$/m);
+  });
+
+  it("REQ12 names both settings for the Quadlet of Kontext", () => {
+    const unit = file("quadlet", "kontext.container");
+    expect(unit).toMatch(/^#.*EMBEDDED_APP_URL/m);
+    expect(unit).toMatch(/^#.*EMBEDDED_APP_NAME/m);
+  });
+
+  it("REQ12 offers the address to the Quadlet of Caddy, commented out", () => {
+    expect(file("quadlet", "caddy.container")).toMatch(
+      /^#Environment=EMBEDDED_APP_URL=https:\/\/\S+$/m,
+    );
+  });
+});
